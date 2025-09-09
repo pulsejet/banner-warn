@@ -1,17 +1,6 @@
 <?php
-
 $labels = array();
-
-$labels['from_outsite'] = "Questo messaggio proviene
-    dall'esterno della vostra organizzazione. Si consiglia di evitare
-    di fare clic su eventuali link o di aprire allegati a meno che non
-    si conosca il mittente e si ritenga sicuro il contenuto del
-    messaggio";
-$labels['posible_spam'] = "Questo messaggio è stato
-    riconosciuto come potenziale SPAM. Si consiglia di essere
-    estremamente cauti nell'interagire con il relativo contenuto";
-$labels['spf_fail'] = "Non è stato possibile verificare
-    l'autenticità del mittente di questo messaggio.<br>Si
-    consiglia di evitare di fare clic su eventuali link, scaricare
-    allegati o rispondere inviando dati personali";
-
+$labels['from_outsite'] = 'Questo messaggio di posta elettronica proviene dall\'esterno della vostra organizzazione. Non cliccate sui link o aprite gli allegati a meno che non riconosciate il mittente e sappiate che il contenuto è sicuro.';
+$labels['posible_spam'] = 'Questo messaggio è stato identificato come possibile spam. Fate molta attenzione quando interagite con i suoi contenuti.';
+$labels['spf_fail'] = 'Non è stato possibile verificare l\'autenticità del mittente di questa e-mail. <br> Evitate di cliccare sui link, scaricare gli allegati o rispondere con informazioni personali.';
+?>
