@@ -1,7 +1,6 @@
 <?php
-
 $labels = array();
-
-$labels['from_outsite'] = "Ez az e-mail a szervezeten kívülről származik. Ne nyisd meg a benne szereplő linkekt és csatolmányokat amennyiben nem ismered a feladót vagy nem biztos a csatolmányok megbízhatósága!";
-$labels['posible_spam'] = "Ez az e-mail lehetséges spamnek lett jelölve. Bánj különös megfontossággal a tartalmával!";
-$labels['spf_fail'] = "Nem sikerült ellenőrizni a feladó személyazonosságát. <br> Kerüld a linkek és csatolmányok megnyitását, illetve válaszodban a személyes adatok küldését!";
+$labels['from_outsite'] = 'Ez a levél az Ön szervezetén kívülről érkezett. Ne kattintson a linkekre, és ne nyissa meg a mellékleteket, hacsak nem ismeri fel a feladót, és nem tudja, hogy a tartalom biztonságos.';
+$labels['posible_spam'] = 'Ezt a levelet lehetséges spamként azonosították. Legyen különösen óvatos a tartalmával való interakció során.';
+$labels['spf_fail'] = 'Az e-mail feladójának hitelességét nem sikerült ellenőrizni. <br> Kerülje a linkekre való kattintást, a mellékletek letöltését vagy a személyes adatokkal való válaszadást.';
+?>

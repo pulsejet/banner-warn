@@ -68,10 +68,23 @@
             }
 
             // Warn users if mail from outside organization
-            if ($this->addressExternal($message->sender['mailto'])) {
+            // Derive sender address safely (sender may be false or missing)
+            $from_mailto = '';
+            if (is_array($message->sender) && !empty($message->sender['mailto'])) {
+                $from_mailto = $message->sender['mailto'];
+            } else {
+                // Fallback to "From" header
+                $decoded_from = rcube_mime::decode_address_list($message->from ?? '', 1, true, null, false);
+                if (is_array($decoded_from) && !empty($decoded_from)) {
+                    $first_from = reset($decoded_from);
+                    if (is_array($first_from) && !empty($first_from['mailto'])) {
+                        $from_mailto = $first_from['mailto'];
+                    }
+                }
+            }
+            if (!empty($from_mailto) && $this->addressExternal($from_mailto)) {
                 array_push($content, '<div class="notice warning">' . $this->gettext('from_outsite') . '</div>');
             }
-
             // Check X-Spam-Status
             if ($this->isSpam($message->headers)) {
                 array_push($content, '<div class="notice error">' . $this->gettext('posible_spam') . '</div>');
@@ -94,39 +107,37 @@
                 if (!$RCMAIL->config->get('avatars', true)) return;
 
                 $banner_avatar = array();
+                
                 foreach ($p['messages'] as $index => $message) {
                     // Create entry
                     $banner_avatar[$message->uid] = array();
 
-                    // Parse from address
-                    $from = rcube_mime::decode_address_list($message->from, 1, true, null, false)[1];
+                    // SAFER: decode first address, compute defaults, avoid null-indexing
+                    $decoded_from = rcube_mime::decode_address_list($message->from ?? '', 1, true, null, false);
+                    $from = (is_array($decoded_from) && !empty($decoded_from)) ? reset($decoded_from) : null;
 
-                    // Check if we have a from email address (uhh)
-                    if (isset($from)) {
-                        // Get first letter of name
-                        $name = $from["name"];
-                        if (empty($name)) {
-                            $name = $from["mailto"];
+                    // Defaults
+                    $name = '??';
+                    $color = '999999';
+                    $from_mailto = '';
+
+                    if (is_array($from)) {
+                        $from_mailto = $from['mailto'] ?? '';
+                        $name_source = $from['name'] ?? $from_mailto;
+                        $name_source = preg_replace("/[^A-Za-z0-9 ]/", '', (string)$name_source);
+                        $name = strtoupper((string) mb_substr($name_source, 0, 1));
+                        if (!empty($from_mailto)) {
+                            $color = substr(md5($from_mailto), 0, 6);
                         }
-                        $name = preg_replace("/[^A-Za-z0-9 ]/", '', $name);
-                        $name = strtoupper($name[0]);
-
-                        // Get md5 color from email
-                        $color = substr(md5($from["mailto"]), 0, 6);
                     }
 
-                    // Check for SPF fail
-                    if (!isset($from) || $this->isSpam($message) || $this->spfFails($message)) {
-                        $color = 'ff0000';
-                        $name = '!';
-                        $banner_avatar[$message->uid]['alert'] = 1;
-                    }
-                    else if ($RCMAIL->config->get('avatars_external_hexagon', true) && $this->addressExternal($from["mailto"])) {
+                    // Warn hexagon for external sender (config-controlled)
+                    if ($RCMAIL->config->get('avatars_external_hexagon', true) && !empty($from_mailto) && $this->addressExternal($from_mailto)) {
                         $banner_avatar[$message->uid]['warn'] = 1;
                     }
 
-                    $banner_avatar[$message->uid]['name'] = $name;
-                    $banner_avatar[$message->uid]['from'] = $from['mailto'];
+                    $banner_avatar[$message->uid]['name']  = $name;
+                    $banner_avatar[$message->uid]['from']  = $from_mailto;
                     $banner_avatar[$message->uid]['color'] = $color;
                 }
 
@@ -142,7 +153,9 @@
         }
 
         private function addressExternal($address) {
-            return (!preg_match($this->org_mail_regex, $address));
+            $addr = (string) ($address ?? '');
+            if ($addr === '') return true; // treat unknown as external
+            return (!preg_match($this->org_mail_regex, $addr));
         }
 
         private function spfFails($headers) {
